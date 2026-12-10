@@ -726,10 +726,10 @@ export function ExploreServicesPage({
                               </div>
                             </div>
 
-                            {service.feesInfo && (
+                            {service.officialFees && (
                               <p className="text-[11px] text-[#475467] line-clamp-2 border-t border-[#E2DDD1] pt-2">
                                 <strong className="text-[#0B192C]">Official fee:</strong>{' '}
-                                {service.feesInfo}
+                                {service.officialFees}
                               </p>
                             )}
 

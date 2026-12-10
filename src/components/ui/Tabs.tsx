@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { BC_EASE } from './MotionPrimitives.tsx';
+import { BC_EASE } from '../MotionPrimitives.tsx';
 
 export interface TabOption<T extends string> {
   id: T;

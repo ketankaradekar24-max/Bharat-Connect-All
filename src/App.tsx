@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { X } from 'lucide-react';
 import { AuthGateModal } from './components/AuthGateModal.tsx';
@@ -218,7 +218,7 @@ function AppShell() {
       )}
 
       <main className="flex-1">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <PageTransition key={pathname}>{renderPage()}</PageTransition>
         </AnimatePresence>
       </main>
@@ -264,14 +264,77 @@ function AppShell() {
   );
 }
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return {
+      hasError: true,
+      message: error?.message || 'Unexpected rendering error occurred.',
+    };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Bharat Connect render error:', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[#FAF8F3] px-4 text-[#0B192C]">
+          <div className="w-full max-w-md rounded-xl border border-[#D6CFC2] bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+              Display Recovery
+            </p>
+            <h1 className="mt-2 font-serif text-2xl font-semibold text-[#0B192C]">
+              Something interrupted this view
+            </h1>
+            <p className="mt-2 text-sm text-[#475467]">
+              {this.state.message}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  window.history.pushState({}, '', '/');
+                  window.location.reload();
+                }}
+                className="rounded-lg bg-[#134E7A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D3B5E]"
+              >
+                Return to Home
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="rounded-lg border border-[#D6CFC2] bg-[#FAF8F3] px-4 py-2 text-sm font-semibold text-[#0B192C] hover:bg-[#F3EFE6]"
+              >
+                Reload Page
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <LanguageProvider>
-        <AuthProvider>
-          <AppShell />
-        </AuthProvider>
-      </LanguageProvider>
-    </MotionConfig>
+    <AppErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <LanguageProvider>
+          <AuthProvider>
+            <AppShell />
+          </AuthProvider>
+        </LanguageProvider>
+      </MotionConfig>
+    </AppErrorBoundary>
   );
 }

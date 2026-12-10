@@ -51,7 +51,7 @@ export function EditorialReveal({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.02 }}
       transition={{ duration: MOTION_DURATIONS.reveal, delay, ease: BC_EASE }}
       className={className}
     >
